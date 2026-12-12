@@ -1,12 +1,4 @@
-"""Regras de validação e formatação.
-
-Estas funções não imprimem nem perguntam nada de propósito: elas recebem
-texto e devolvem o valor convertido, ou levantam ValueError explicando o
-problema. Manter a regra separada da interface permite testá-la sem
-terminal e reaproveitá-la em outra interface (web, API) no futuro.
-
-A única exceção é `pedir`, que é a ponte entre as duas coisas.
-"""
+import math
 
 def validar_inteiro (entrada: str, minimo: int= 0):
     try:
@@ -24,6 +16,8 @@ def validar_float (entrada: str, minimo: float = 0.0):
         numero = float(entrada)
     except ValueError:
         raise ValueError("Digite um número válido!")
+    if not math.isfinite(numero):
+        raise ValueError("Digite um número válido")
     if numero < minimo:
         raise ValueError(f"O valor precisa ser maior ou igual a {minimo}!")
     return numero

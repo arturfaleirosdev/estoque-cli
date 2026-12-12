@@ -1,126 +1,135 @@
-# Estoque CLI
+<div align="center">
 
-Sistema de gerenciamento de estoque em linha de comando, escrito em Python com
-persistência em SQLite. Permite cadastrar, consultar, editar e remover produtos,
-com validação de entrada e confirmação em operações destrutivas.
+# 📦 Estoque CLI
 
-Projeto desenvolvido para praticar organização de código em camadas, acesso a
-banco de dados relacional e tratamento de erros em Python.
+**Sistema de gerenciamento de estoque no terminal, com Python e SQLite**
+
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![Dependências](https://img.shields.io/badge/Depend%C3%AAncias-nenhuma-2EA44F?style=for-the-badge)
+
+[Funcionalidades](#-funcionalidades) •
+[Como rodar](#-como-rodar) •
+[Estrutura](#-estrutura-do-projeto) •
+[Decisões técnicas](#-decisões-técnicas) •
+[Próximos passos](#-próximos-passos)
+
+</div>
 
 ---
 
-## Tecnologias
+Permite cadastrar, consultar, buscar, editar e remover produtos, além de gerar um
+relatório com o valor total em estoque. Projeto desenvolvido para praticar
+organização de código em camadas, acesso a banco de dados relacional e
+tratamento de erros em Python.
 
-- **Python 3.10+** (usa `match/case`)
-- **SQLite 3** — via `sqlite3`, biblioteca padrão do Python
+## ✨ Funcionalidades
 
-Sem dependências externas. Não é necessário instalar nada além do Python.
+| Opção | Funcionalidade | Descrição |
+|:-----:|----------------|-----------|
+| 1 | Cadastrar | Nome, quantidade, categoria e preço |
+| 2 | Listar | Todos os produtos cadastrados |
+| 3 | Editar | Campos em branco mantêm o valor atual |
+| 4 | Remover | Com confirmação antes de excluir |
+| 5 | Buscar | Por parte do nome ou da categoria |
+| 6 | Relatório | Subtotal por produto e valor total em estoque |
+| 7 | Sair | Encerra o programa |
 
----
+### Exemplo do relatório
 
-## Como rodar
-
-```bash
-git clone https://github.com/arturfaleirosdev/estoque-cli
-cd estoque-cli
-python3 menu.py
+```text
+Produto               Qtd       Preço      Subtotal
+Lapis                   5      R$2,50       R$12,50
+Caneta                  3      R$1,50        R$4,50
+Valor total em estoque: R$17,00
 ```
 
-O banco de dados (`estoque.db`) é criado automaticamente na primeira execução.
-
----
-
-## Funcionalidades
-
-| Opção | Descrição |
-|-------|-----------|
-| 1 | Cadastrar produto (nome, quantidade, categoria e preço) |
-| 2 | Listar todos os produtos cadastrados |
-| 3 | Editar um produto — campos em branco mantêm o valor atual |
-| 4 | Remover um produto, com confirmação |
-| 5 | Encerrar o programa |
-
-**Validações aplicadas:**
+### Validações
 
 - Nome e categoria não aceitam valores vazios ou puramente numéricos
 - Quantidade e preço não aceitam valores negativos
 - Preço aceita vírgula ou ponto como separador decimal (`10,50` ou `10.50`)
+- `nan` e `inf` são recusados
 - Entradas inválidas repetem a pergunta em vez de encerrar o programa
 
----
+## 🚀 Como rodar
 
-## Estrutura do projeto
+Só é necessário ter o **Python 3.10 ou superior** (o projeto usa `match/case`).
 
+```bash
+git clone https://github.com/arturfaleirosdev/estoque-cli
+cd estoque-cli
+python menu.py        # no Linux ou macOS: python3 menu.py
 ```
+
+O banco de dados (`estoque.db`) é criado automaticamente na primeira execução,
+na mesma pasta do código.
+
+## 📁 Estrutura do projeto
+
+```text
 menu.py          Interface de terminal: menus, entrada e exibição
-repositorio.py   Acesso ao banco — todo o SQL do projeto está aqui
+repositorio.py   Acesso ao banco: todo o SQL do projeto está aqui
 validacoes.py    Regras de validação e formatação
 ```
 
-Cada arquivo tem uma responsabilidade única. O `menu.py` nunca escreve SQL, e o
-`validacoes.py` nunca imprime nada na tela.
+Cada arquivo tem uma responsabilidade única. O `menu.py` nunca escreve SQL, e as
+regras de validação não imprimem nada na tela.
 
----
-
-## Decisões técnicas
+## 🧠 Decisões técnicas
 
 ### SQLite em vez de MySQL
 
 O sistema é local e de usuário único, o que não justifica um servidor de banco
 de dados. O SQLite já acompanha o Python, então o projeto roda com um único
-comando, sem instalação, configuração de usuário ou credenciais.
+comando, sem instalação, usuário ou credenciais.
 
 Como todo o SQL está isolado em `repositorio.py`, migrar para MySQL ou
-PostgreSQL exigiria alterar apenas esse arquivo — a interface não mudaria.
+PostgreSQL ficaria concentrado nesse arquivo.
 
 ### Validação separada da interface
 
-As funções de `validacoes.py` recebem texto e devolvem o valor convertido, ou
-levantam `ValueError` com uma mensagem legível. Elas não chamam `input()` nem
-`print()`.
-
-Essa separação permite testar as regras sem simular digitação, e reaproveitá-las
-em outra interface (web ou API) sem reescrevê-las. A função `pedir()` é a ponte:
-ela pergunta, delega a validação e repete em caso de erro.
+As funções `validar_*` recebem texto e devolvem o valor convertido, ou levantam
+`ValueError` com uma mensagem legível. Elas não chamam `input()` nem `print()`,
+então podem ser testadas sozinhas e reaproveitadas em uma interface web ou API.
+A função `pedir()` é a ponte: pergunta, delega a validação e repete em caso de
+erro.
 
 ### Preço armazenado como número
 
-O preço é gravado no banco como valor numérico (`10.5`) e formatado apenas na
-exibição (`R$10,50`). Guardar o valor já formatado impediria somas, ordenações e
-comparações — e exigiria desfazer a formatação a cada cálculo.
+O preço é gravado como valor numérico (`10.5`) e formatado apenas na exibição
+(`R$10,50`). Isso permite somar e comparar direto no banco, como no relatório de
+valor total.
 
 ### Consultas parametrizadas
 
-Todas as queries usam marcadores `?` com os valores passados em uma tupla
-separada, nunca concatenados na string SQL. Isso impede SQL injection: o valor
-é sempre tratado como dado, jamais como comando.
+Os valores vão sempre em uma tupla separada, nunca concatenados no SQL. Isso
+impede SQL injection.
 
 ```python
-conexao.execute(
-    "SELECT * FROM produtos WHERE id = ?", (id_produto,)
-)
+conexao.execute("SELECT * FROM produtos WHERE id = ?", (id_produto,))
 ```
+
+### Conexões fechadas
+
+`with sqlite3.connect()` apenas confirma a transação, sem fechar a conexão. Por
+isso o projeto usa `contextlib.closing`.
 
 ### Restrições no banco
 
-A tabela define `CHECK (estoque >= 0)` e `CHECK (preco >= 0)`. As mesmas regras
-já são aplicadas no Python, mas mantê-las também no banco garante a integridade
-dos dados mesmo em inserções feitas por fora da aplicação.
+A tabela define `CHECK (estoque >= 0)` e `CHECK (preco >= 0)`, garantindo a
+integridade mesmo em inserções feitas fora da aplicação. O `id` usa
+`AUTOINCREMENT`, que não reutiliza identificadores de produtos removidos.
 
-O `id` usa `AUTOINCREMENT`, que nunca reutiliza um identificador já emitido —
-evitando que um produto novo herde o ID de um produto removido.
+## 🗺️ Próximos passos
 
----
-
-## Próximos passos
-
-- [ ] Busca de produtos por nome e categoria (`WHERE ... LIKE`)
+- [x] Busca de produtos por nome e categoria
+- [x] Relatório de valor total em estoque
 - [ ] Testes automatizados das regras de validação com `pytest`
-- [ ] Relatório de valor total em estoque
-- [ ] Listagem em formato de tabela alinhada
+- [ ] Listagem de produtos em formato de tabela
+- [ ] Versão web com API em Flask, HTML e CSS
 
----
+## 👤 Autor
 
-## Autor
-
-**Artur Faleiros** — [@arturfaleirosdev](https://github.com/arturfaleirosdev)
+**Artur Faleiros** · [@arturfaleirosdev](https://github.com/arturfaleirosdev)
